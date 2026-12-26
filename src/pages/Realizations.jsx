@@ -188,7 +188,7 @@ export default function Realizations() {
                 </div>
                 <div className="project-card__body">
                   <div className="project-card__header">
-                    <h3>{project.title}</h3>
+                    <h2>{project.title}</h2>
                     <span className="project-card__location">
                       <span className="material-symbols-outlined">location_on</span>
                       {project.location}

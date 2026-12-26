@@ -1,8 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
-import 'leaflet/dist/leaflet.css'
-import './MapPicker.css'
 
 const TUNISIA_CENTER = [36.8065, 10.1815]
 const NOMINATIM = 'https://nominatim.openstreetmap.org'

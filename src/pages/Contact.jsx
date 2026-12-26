@@ -2,9 +2,14 @@ import { useState, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
 import SplitTitle from '../components/SplitTitle'
-import MapPicker from '../components/MapPicker'
 import ReCAPTCHA from 'react-google-recaptcha'
+import 'leaflet/dist/leaflet.css'
+import '../components/MapPicker.css'
 import './Contact.css'
+
+// La carte est lourde : elle se télécharge quand le visiteur touche au formulaire,
+// pas à l'ouverture de la page.
+const loadMap = () => import('../components/MapPicker')
 
 const WHATSAPP_NUMBER = '21696453635'
 const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=100064150808045'
@@ -40,7 +45,8 @@ export default function Contact() {
   const [submitted, setSubmitted] = useState(false)
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState('')
-  const [showMap, setShowMap] = useState(false)
+  const [MapPicker, setMapPicker] = useState(null)
+  const cityRef = useRef(null)
   const [location, setLocation] = useState(null)
   const [captchaToken, setCaptchaToken] = useState('')
   const captchaRef = useRef(null)
@@ -163,6 +169,14 @@ export default function Contact() {
     }
   }
 
+  const preloadMap = () => { loadMap().catch(() => {}) }
+  // Carte introuvable (réseau coupé) : la ville s'écrit à la main, rien n'est perdu.
+  const openMap = () => loadMap().then(
+    (map) => setMapPicker(() => map.default),
+    () => cityRef.current?.focus(),
+  )
+  const closeMap = () => setMapPicker(null)
+
   const handleChange = (field) => (e) => {
     setForm((prev) => ({ ...prev, [field]: e.target.value }))
     if (field === 'city') setLocation(null)
@@ -245,7 +259,7 @@ export default function Contact() {
                 {t('contact_form_desc')}
               </p>
 
-              <form className="contact-form" onSubmit={handleSubmit} noValidate>
+              <form className="contact-form" onSubmit={handleSubmit} onFocus={preloadMap} noValidate>
                 <div className="form-row">
                   <div className="form-group">
                     <label htmlFor="name">{t('contact_name')}</label>
@@ -307,6 +321,7 @@ export default function Contact() {
                   <div className="city-input-row">
                     <input
                       id="city"
+                      ref={cityRef}
                       type="text"
                       value={form.city}
                       onChange={handleChange('city')}
@@ -315,7 +330,8 @@ export default function Contact() {
                     <button
                       type="button"
                       className="city-map-btn"
-                      onClick={() => setShowMap(true)}
+                      onPointerEnter={preloadMap}
+                      onClick={openMap}
                       title="Choisir sur la carte"
                     >
                       <span className="material-symbols-outlined">map</span>
@@ -418,28 +434,28 @@ export default function Contact() {
                 <div className="contact-info-card">
                   <span className="material-symbols-outlined">location_on</span>
                   <div>
-                    <h4>{t('contact_address')}</h4>
+                    <h3>{t('contact_address')}</h3>
                     <p>{t('contact_address_value')}</p>
                   </div>
                 </div>
                 <div className="contact-info-card">
                   <span className="material-symbols-outlined">call</span>
                   <div>
-                    <h4>{t('contact_phone_label')}</h4>
+                    <h3>{t('contact_phone_label')}</h3>
                     <a href="tel:+21696453635" className="contact-info-link">+216 96 453 635</a>
                   </div>
                 </div>
                 <div className="contact-info-card">
                   <span className="material-symbols-outlined">mail</span>
                   <div>
-                    <h4>{t('contact_email_label')}</h4>
+                    <h3>{t('contact_email_label')}</h3>
                     <a href={mailtoUrl} className="contact-info-link">contact@supramaxenergy.tn</a>
                   </div>
                 </div>
                 <div className="contact-info-card">
                   <span className="material-symbols-outlined">public</span>
                   <div>
-                    <h4>Réseaux sociaux</h4>
+                    <h3>Réseaux sociaux</h3>
                     <div className="contact-social-links">
                       <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="contact-social-link">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
@@ -460,10 +476,10 @@ export default function Contact() {
 
               <div className="faq-cards">
                 <div className="faq-card">
-                  <h4>
+                  <h3>
                     <span className="material-symbols-outlined">help</span>
                     {t('contact_faq1_title')}
-                  </h4>
+                  </h3>
                   <ul>
                     <li>{t('contact_faq1_1')}</li>
                     <li>{t('contact_faq1_2')}</li>
@@ -472,10 +488,10 @@ export default function Contact() {
                   </ul>
                 </div>
                 <div className="faq-card">
-                  <h4>
+                  <h3>
                     <span className="material-symbols-outlined">assignment</span>
                     {t('contact_faq2_title')}
-                  </h4>
+                  </h3>
                   <ul>
                     <li>{t('contact_faq2_1')}</li>
                     <li>{t('contact_faq2_2')}</li>
@@ -500,15 +516,15 @@ export default function Contact() {
         </div>
       </section>
 
-      {showMap && (
-        <div className="map-modal" onClick={() => setShowMap(false)}>
+      {MapPicker && (
+        <div className="map-modal" onClick={closeMap}>
           <div className="map-modal__content" onClick={(e) => e.stopPropagation()}>
             <div className="map-modal__header">
               <h3>
                 <span className="material-symbols-outlined">map</span>
                 Choisir l'adresse
               </h3>
-              <button className="map-modal__close" onClick={() => setShowMap(false)}>
+              <button className="map-modal__close" onClick={closeMap}>
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
@@ -517,7 +533,7 @@ export default function Contact() {
               onSelect={(loc) => {
                 setForm(prev => ({ ...prev, city: loc.address }))
                 setLocation(loc)
-                setShowMap(false)
+                closeMap()
               }}
             />
           </div>

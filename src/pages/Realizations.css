@@ -103,7 +103,7 @@
   gap: var(--space-md);
 }
 
-.project-card__header h3 {
+.project-card__header h2 {
   font-family: var(--font-body);
   font-weight: 700;
   font-size: var(--text-h4);

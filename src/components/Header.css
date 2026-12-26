@@ -22,7 +22,7 @@
   box-shadow: var(--shadow-sm);
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--duration-normal) var(--ease-out), visibility var(--duration-normal);
+  transition: opacity var(--duration-normal) var(--ease-out), visibility var(--duration-normal), background-color var(--duration-normal);
 }
 
 .header--scrolled::before {
@@ -123,17 +123,19 @@
   background-color: var(--color-surface-1);
 }
 
-/* ── Au-dessus du film de l'accueil : texte blanc, sans fond ── */
-[data-film="on"] .header::before {
-  opacity: 0;
-  visibility: hidden;
+/* ── Au-dessus du film de l'accueil : texte blanc sur une ombre légère ── */
+[data-film] .header::before {
+  background: linear-gradient(rgba(4, 14, 32, 0.3), rgba(4, 14, 32, 0));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  opacity: 1;
+  visibility: visible;
 }
 
 /* Les textes du film passent alors sous l'en-tête : fond bleu nuit */
 [data-film="leaving"] .header::before {
-  background: rgba(4, 14, 32, 0.92);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  background-color: rgba(4, 14, 32, 0.92);
 }
 
 [data-film] .header__inner :is(.header__company-name, .header__nav-link, .header__burger, .settings__gear) {
@@ -264,10 +266,18 @@
 }
 
 /* ── Responsive ─────────────────────────────────────── */
-/* Entre tablette et grand écran : chaque lien du menu reste sur une ligne */
+/* Entre tablette et grand écran : le nom et chaque lien du menu restent sur une ligne */
 @media (min-width: 901px) and (max-width: 1160px) {
   .header__tagline {
     display: none;
+  }
+
+  .header__company-name {
+    white-space: nowrap;
+  }
+
+  .header__cta {
+    padding-inline: 16px;
   }
 
   .header__nav {
@@ -275,7 +285,7 @@
   }
 
   .header__nav-link {
-    padding: 8px 11px;
+    padding: 8px clamp(7px, 3.4vw - 24px, 11px);
   }
 }
 

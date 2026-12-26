@@ -175,7 +175,7 @@
   flex-shrink: 0;
 }
 
-.contact-info-card h4 {
+.contact-info-card h3 {
   font-family: var(--font-body);
   font-weight: 600;
   font-size: var(--text-small);
@@ -240,7 +240,7 @@
   box-shadow: var(--shadow-sm);
 }
 
-.faq-card h4 {
+.faq-card h3 {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
@@ -250,7 +250,7 @@
   margin-bottom: var(--space-md);
 }
 
-.faq-card h4 .material-symbols-outlined {
+.faq-card h3 .material-symbols-outlined {
   font-size: 20px;
   color: var(--color-primary);
 }

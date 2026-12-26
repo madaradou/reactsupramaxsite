@@ -156,6 +156,7 @@
   width: calc(100% + var(--space-2xl) * 2);
   margin: 0 calc(var(--space-2xl) * -1);
   height: 200px;
+  margin-bottom: var(--space-lg);
   overflow: hidden;
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 }
@@ -222,16 +223,13 @@
   font-family: var(--font-heading);
   font-size: var(--text-display);
   font-weight: 700;
-  color: var(--color-surface-2);
+  color: #fff;
+  text-shadow: 0 1px 16px rgba(0, 16, 40, 0.5);
   position: absolute;
   top: var(--space-lg);
   right: var(--space-xl);
   line-height: 1;
   z-index: 2;
-}
-
-.service-card--featured .service-card__number {
-  color: rgba(255, 255, 255, 0.06);
 }
 
 .service-card__icon {
