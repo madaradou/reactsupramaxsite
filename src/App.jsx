@@ -7,13 +7,23 @@ import ScrollReveal from './components/ScrollReveal'
 import ErrorBoundary from './components/ErrorBoundary'
 import Home from './pages/Home'
 
+// Après une mise en ligne, les fichiers de l'ancienne version n'existent plus : un onglet
+// resté ouvert se recharge une fois pour prendre la nouvelle, au lieu d'une page blanche.
+const page = (load) => lazy(() => load().catch((error) => {
+  const [visit] = performance.getEntriesByType('navigation')
+  if (visit?.type === 'reload' && performance.now() < 15000) throw error
+  window.location.reload()
+  return new Promise(() => {})
+}))
+
 // Pages secondaires chargées à la demande : la carte (Leaflet) et reCAPTCHA
 // ne sont plus téléchargés sur la page d'accueil.
-const Services = lazy(() => import('./pages/Services'))
-const About = lazy(() => import('./pages/About'))
-const Realizations = lazy(() => import('./pages/Realizations'))
-const Contact = lazy(() => import('./pages/Contact'))
-const Chatbot = lazy(() => import('./components/Chatbot'))
+const Services = page(() => import('./pages/Services'))
+const About = page(() => import('./pages/About'))
+const Realizations = page(() => import('./pages/Realizations'))
+const Contact = page(() => import('./pages/Contact'))
+// Sans le chat, le site reste utilisable.
+const Chatbot = lazy(() => import('./components/Chatbot').catch(() => ({ default: () => null })))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
