@@ -18,15 +18,17 @@ export default function CountUp({ value, className }) {
     const start = (event) => {
       if (event.target !== block) return
       block.removeEventListener('animationstart', start)
-      // Largeur figée pendant le compte, pour que les voisins ne bougent pas.
-      el.style.minWidth = `${el.offsetWidth}px`
+      // Taille figée pendant le compte, pour que les voisins ne bougent pas
+      // (selon la largeur d'écran, "1000 KWC" peut tenir sur deux lignes).
+      const { width, height } = el.getBoundingClientRect()
+      el.style.cssText = `min-width: ${width}px; min-height: ${height}px`
       let from
       const tick = (now) => {
         from ??= now
         const p = Math.min((now - from) / DURATION, 1)
         el.textContent = Math.round(digits * (1 - (1 - p) ** 4)) + suffix
         if (p < 1) raf = requestAnimationFrame(tick)
-        else el.style.minWidth = ''
+        else el.style.cssText = ''
       }
       raf = requestAnimationFrame(tick)
     }
@@ -36,7 +38,7 @@ export default function CountUp({ value, className }) {
       block.removeEventListener('animationstart', start)
       cancelAnimationFrame(raf)
       el.textContent = value
-      el.style.minWidth = ''
+      el.style.cssText = ''
     }
   }, [value])
 
