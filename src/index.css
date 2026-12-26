@@ -3,6 +3,22 @@
    Premium photovoltaic engineering
    ═══════════════════════════════════════════════════════ */
 
+/* ── Stand-in for Noto Serif while it downloads ──────
+   Georgia, stretched to the same width: titles keep their line breaks. */
+@font-face {
+  font-family: 'Noto Serif Fallback';
+  font-weight: 400 500;
+  src: local('Georgia');
+  size-adjust: 110%;
+}
+
+@font-face {
+  font-family: 'Noto Serif Fallback';
+  font-weight: 600 700;
+  src: local('Georgia Bold'), local('Georgia-Bold');
+  size-adjust: 99%;
+}
+
 /* ── Design Tokens ─────────────────────────────────── */
 :root {
   /* Colors — Primary */
@@ -12,6 +28,7 @@
 
   /* Colors — Secondary (accent) */
   --color-secondary: #fc9910;
+  --color-secondary-text: #985400; /* small text on light backgrounds */
   --color-secondary-container: #ffe6c4;
 
   /* Colors — Tertiary (success) */
@@ -28,12 +45,12 @@
   /* Colors — Text */
   --color-text-primary: #1b1c1c;
   --color-text-secondary: #61666d;
-  --color-text-tertiary: #8a8e94;
+  --color-text-tertiary: #666a70;
   --color-text-inverse: #ffffff;
   --color-text-on-primary: #ffffff;
 
   /* Typography */
-  --font-heading: 'Noto Serif', Georgia, 'Times New Roman', serif;
+  --font-heading: 'Noto Serif', 'Noto Serif Fallback', Georgia, 'Times New Roman', serif;
   --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
   --font-arabic: 'Noto Sans Arabic', 'Manrope', system-ui, sans-serif;
 
@@ -222,7 +239,7 @@ p {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-secondary);
+  color: var(--color-secondary-text);
 }
 
 .eyebrow--light {
@@ -380,11 +397,11 @@ a:hover > .arrow {
 }
 
 /* ── Scroll Reveal ─────────────────────────────────────
-   ScrollReveal.jsx sets data-revealed when an element enters the screen.
+   ScrollReveal.jsx sets data-waiting on what is still below the screen,
+   then data-revealed when it enters.
    Nothing is ever hidden for people who asked for reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  [data-reveal]:not([data-revealed]),
-  [data-stagger] > :not([data-stagger], [data-revealed], .split-title) {
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-waiting] {
     opacity: 0;
   }
 
@@ -459,6 +476,7 @@ a:hover > .arrow {
 
   /* Secondary — keep warm accent */
   --color-secondary: #ffb340;
+  --color-secondary-text: #ffb340;
   --color-secondary-container: #ffe6c4;
 
   /* Tertiary — softer green */
@@ -679,10 +697,6 @@ a:hover > .arrow {
   background: linear-gradient(135deg, var(--color-surface-2), var(--color-surface-3));
 }
 
-[data-theme="dark"] .service-card__number {
-  color: var(--color-surface-3);
-}
-
 [data-theme="dark"] .benefit-card {
   background-color: var(--color-surface-1);
 }
@@ -758,7 +772,7 @@ a:hover > .arrow {
   background-color: var(--color-surface-3);
 }
 
-[data-theme="dark"] .faq-card h4 {
+[data-theme="dark"] .faq-card h3 {
   color: var(--color-text-primary);
 }
 
@@ -770,7 +784,7 @@ a:hover > .arrow {
   background-color: var(--color-surface-2);
 }
 
-[data-theme="dark"] .contact-info-card h4 {
+[data-theme="dark"] .contact-info-card h3 {
   color: var(--color-text-primary);
 }
 

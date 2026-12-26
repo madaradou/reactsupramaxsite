@@ -11,6 +11,9 @@
   }
 
   if (location.pathname === '/') {
+    // The page opens on the film: a dawn sky instead of an empty screen (DayFilm.css)
+    document.documentElement.setAttribute('data-film', 'on');
+
     // Same choice as pickShot() in src/components/DayFilm.jsx
     var link = document.createElement('link');
     link.rel = 'preload';

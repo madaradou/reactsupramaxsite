@@ -4,11 +4,12 @@ import { useLanguage } from '../i18n/LanguageContext'
 import SplitTitle from './SplitTitle'
 import { SHOTS, STILLS, place } from '../film/shots'
 import { LENGTH, SCENES, clamp, clockText, cutAt, dayAt, textAt } from '../film/timeline'
+import { openFilm } from '../film/player'
 import './DayFilm.css'
 
 // Une journée sur un toit équipé par SupraMax : défiler fait passer les heures,
-// de l'aube à la nuit. L'image est une vraie photo, rééclairée en direct par
-// src/film/scene.js. Avec « mouvement réduit », en mode économie de données ou
+// de l'aube à la nuit. L'image est une vraie photo, rééclairée en direct (dossier
+// src/film, scene.js pour la lumière). Avec « mouvement réduit », en mode économie de données ou
 // sans accélération graphique, la page montre l'aube et les mêmes textes, fixes.
 const wantsStill = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.WebGL2RenderingContext || !!navigator.connection?.saveData
@@ -17,6 +18,7 @@ const wantsStill = () =>
 const pickShot = () => (window.innerWidth < window.innerHeight ? 'tall' : 'wide')
 
 const REST = 6000 // les nuages et les étoiles s'arrêtent 6 s après le dernier défilement
+const ENTRANCE = 1200 // le titre se pose d'abord ; le film démarre ensuite, sans gêner
 
 export default function DayFilm() {
   const { t, lang } = useLanguage()
@@ -34,15 +36,18 @@ export default function DayFilm() {
   // qui s'en va avec ses textes (« leaving »), ou le reste de la page (rien).
   useLayoutEffect(() => {
     const html = document.documentElement
-    const update = () => {
-      const { bottom } = root.current.getBoundingClientRect()
-      const state = bottom < 60 ? null : still || bottom < window.innerHeight - 4 ? 'leaving' : 'on'
+    const show = (state) => {
       if (state === html.getAttribute('data-film')) return
       state ? html.setAttribute('data-film', state) : html.removeAttribute('data-film')
     }
-    update()
+    const update = () => {
+      const { bottom } = root.current.getBoundingClientRect()
+      show(bottom < 60 ? null : still || bottom < window.innerHeight - 4 ? 'leaving' : 'on')
+    }
+    show(still ? 'leaving' : 'on') // la page s'ouvre en haut ; mesurée ensuite, pour ne pas retarder l'affichage
+    const id = requestAnimationFrame(update)
     window.addEventListener('scroll', update, { passive: true })
-    return () => { window.removeEventListener('scroll', update); html.removeAttribute('data-film') }
+    return () => { cancelAnimationFrame(id); window.removeEventListener('scroll', update); html.removeAttribute('data-film') }
   }, [still])
 
   // La photo d'attente est cadrée exactement comme la première image du film
@@ -67,32 +72,26 @@ export default function DayFilm() {
 
   useEffect(() => {
     if (still) return
-    const box = media.current, frame = SHOTS[shot]
-    const texts = [...root.current.querySelectorAll('[data-scene]')]
-    const clock = day.current.querySelector('.film__clock')
-    let film = null, canvas = null, gone = false, seen = true
-    let raf = 0, last = 0, started = 0, awake = 0
-    let quality = 1, sum = 0, count = 0, before = 0, good = 0, retried = false, settled = false
-    let s = -1, goal = 0, ambient = 0, boxes = []
+    // Copiés ici : une dernière image peut encore passer après le départ de la page
+    const section = root.current, screen = stage.current, box = media.current, bar = day.current
+    const frame = SHOTS[shot], born = performance.now()
+    const texts = [...section.querySelectorAll('[data-scene]')]
+    const clock = bar.querySelector('.film__clock')
+    const closing = new AbortController()
+    let film = null, opened = false, seen = true
+    let raf = 0, last = 0, awake = 0
+    let s = -1, goal = 0, ambient = 0, size = {}, boxes = []
 
-    const measure = () => { goal = clamp(-root.current.getBoundingClientRect().top / stage.current.offsetHeight, 0, LENGTH) }
-
-    const size = () => {
-      if (!canvas) return
-      const W = box.clientWidth, H = box.clientHeight
-      const k = Math.min(window.devicePixelRatio || 1, 1.75, Math.sqrt(2.4e6 / (W * H))) * quality
-      canvas.width = Math.round(W * k)
-      canvas.height = Math.round(H * k)
-    }
-
-    // Place de chaque texte à l'écran, pour assombrir le ciel juste derrière lui
-    const findTexts = () => {
+    // Définition de l'image, et place de chaque texte pour assombrir le ciel juste derrière lui
+    const survey = () => {
+      const W = box.clientWidth, H = box.clientHeight, mirrored = document.documentElement.dir === 'rtl'
+      const k = Math.min(window.devicePixelRatio || 1, 1.75, Math.sqrt(2.4e6 / (W * H)))
+      size = { width: Math.round(W * k), height: Math.round(H * k) }
       boxes = texts.map((el) => {
-        const all = el.getBoundingClientRect(), range = document.createRange()
+        const range = document.createRange()
         range.selectNodeContents(el.querySelector('.film__text'))
-        const r = range.getBoundingClientRect(), W = box.clientWidth, H = box.clientHeight
-        const x = (r.left + r.right) / 2 / W, bottom = (r.bottom - all.top) / H
-        const mirrored = document.documentElement.dir === 'rtl'
+        const r = range.getBoundingClientRect(), x = (r.left + r.right) / 2 / W
+        const bottom = (r.bottom - el.getBoundingClientRect().top) / H
         return [mirrored ? 1 - x : x, bottom / 2, r.width / 2 / W, bottom / 2]
       })
     }
@@ -107,95 +106,78 @@ export default function DayFilm() {
         el.toggleAttribute('data-on', on > 0.5)
         if (on) words = { box: boxes[n], tint: SCENES[n].tint, shade: SCENES[n].shade * on }
       })
-      film?.draw({ hour, dolly, horizon: h[i] + (h[i + 1] - h[i]) * (view - i), clock: ambient, ...words })
-      day.current.style.setProperty('--day', dayAt(s).toFixed(4))
+      film?.show({ ...size, hour, dolly, horizon: h[i] + (h[i + 1] - h[i]) * (view - i), clock: ambient, ...words })
+      bar.style.setProperty('--day', dayAt(s).toFixed(4))
       const time = clockText(hour)
       if (clock.textContent !== time) clock.textContent = time
       setActive(SCENES.reduce((best, { stop }, n) => (Math.abs(stop - s) < Math.abs(SCENES[best].stop - s) ? n : best), 0))
     }
 
-    // Machine lente : on réduit la définition plutôt que la fluidité. Si cela ne change
-    // rien (économie de batterie, écran à 30 images/s), on revient à la belle image.
-    const setQuality = (q) => { quality = q; size() }
-    const pace = (dt) => {
-      sum += dt
-      if (++count < 24) return
-      const mean = sum / count
-      sum = count = 0
-      if (before && mean > before * 0.87) { settled = true; setQuality(quality / 0.75) }
-      else if (mean > 24 && quality > 0.5) { before = mean; good = 0; setQuality(quality * 0.75) }
-      else {
-        before = 0
-        good = mean < 18 ? good + 1 : 0
-        if (good > 5 && quality < 1 && !retried) { retried = true; good = 0; setQuality(quality / 0.75) }
-      }
-    }
-
     const tick = (now) => {
-      const dt = now - last
+      const dt = Math.min(now - last, 64)
       last = now
-      s += (goal - s) * (1 - Math.exp(-Math.min(dt, 64) / 120))
+      s += (goal - s) * (1 - Math.exp(-dt / 120))
       if (Math.abs(goal - s) < 0.0005) s = goal
       const life = clamp((awake - now) / 1500, 0, 1)
-      ambient += (Math.min(dt, 64) / 1000) * life
-      if (film && !settled && now - started > 400) pace(dt)
+      ambient += (dt / 1000) * life
       paint()
       raf = seen && (s !== goal || life > 0) ? requestAnimationFrame(tick) : 0
     }
 
     const wake = () => {
-      measure()
+      goal = clamp(-section.getBoundingClientRect().top / screen.offsetHeight, 0, LENGTH)
+      if (s < 0) s = goal
       const now = performance.now()
       awake = now + REST
       if (raf || !seen) return
-      last = started = now
-      sum = count = 0
+      last = now
       raf = requestAnimationFrame(tick)
     }
 
-    const start = async () => {
-      const { createScene } = await import('../film/scene')
-      const c = document.createElement('canvas')
-      c.className = 'film__canvas'
-      c.setAttribute('aria-hidden', 'true')
-      const made = await createScene(c, shot)
-      if (gone) return made.dispose()
-      film = made
-      canvas = c
-      size()
-      paint()
-      box.append(c)
-      requestAnimationFrame(() => { root.current?.setAttribute('data-live', ''); wake() })
-      // Le téléphone a repris la mémoire graphique : la photo d'attente revient, puis le film
-      c.addEventListener('webglcontextlost', () => { film = canvas = null; c.remove(); root.current?.removeAttribute('data-live'); if (!gone) setTimeout(begin, 1000) }, { once: true })
+    const open = async () => {
+      if (opened) return
+      opened = true
+      try {
+        film = await openFilm(shot, { wait: Math.max(0, ENTRANCE - performance.now() + born), onLost, signal: closing.signal })
+        if (closing.signal.aborted) return
+        box.append(film.canvas)
+        wake()
+        // Deux images plus tard, le film est dessiné : il apparaît en fondu sur la photo d'attente
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (film) section.setAttribute('data-live', '') }))
+      } catch {
+        // On ne change la mise en page que si le visiteur est encore en haut
+        if (!closing.signal.aborted && window.scrollY < 40) setStill(true)
+      }
     }
-    // En cas d'échec, on ne change la mise en page que si le visiteur est encore en haut.
-    const begin = () => { if (!gone) start().catch(() => { if (!gone && window.scrollY < 40) setStill(true) }) }
+    // Le téléphone a repris la mémoire graphique : la photo d'attente revient, puis le film
+    const onLost = () => {
+      film?.canvas.remove()
+      film = null
+      section.removeAttribute('data-live')
+      setTimeout(() => { if (!closing.signal.aborted) { opened = false; open() } }, 1000)
+    }
 
-    measure()
-    findTexts()
-    s = goal
-    paint()
-    const idle = window.requestIdleCallback ? requestIdleCallback(begin, { timeout: 1500 }) : setTimeout(begin, 300)
+    // Le film se charge une fois la page affichée, ou dès le premier défilement
+    if (document.readyState === 'complete') open()
+    else window.addEventListener('load', open, { once: true, signal: closing.signal })
+    const onScroll = () => { open(); wake() }
+    window.addEventListener('scroll', onScroll, { passive: true, signal: closing.signal })
+    document.addEventListener('visibilitychange', wake, { signal: closing.signal })
 
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake() })
-    io.observe(stage.current)
-    refresh.current = () => { size(); findTexts(); wake() }
+    io.observe(screen)
+    refresh.current = () => { survey(); wake() }
     const ro = new ResizeObserver(refresh.current)
-    for (const el of [box, ...root.current.querySelectorAll('.film__text')]) ro.observe(el)
-    window.addEventListener('scroll', wake, { passive: true })
+    for (const el of [box, ...section.querySelectorAll('.film__text')]) ro.observe(el)
 
     return () => {
-      gone = true
+      closing.abort()
       refresh.current = null
       cancelAnimationFrame(raf)
-      window.cancelIdleCallback ? cancelIdleCallback(idle) : clearTimeout(idle)
       io.disconnect()
       ro.disconnect()
-      window.removeEventListener('scroll', wake)
-      canvas?.remove()
-      film?.dispose()
-      root.current?.removeAttribute('data-live')
+      film?.canvas.remove()
+      section.removeAttribute('data-live')
       texts.forEach((el) => el.removeAttribute('style'))
     }
   }, [still, shot])

@@ -78,7 +78,8 @@ void main(){
   col=pow(clamp(col,0.,1.),vec3(1./2.2));
   vec2 away=max(abs(px/uRes-uBox.xy)-uBox.zw,0.)*uRes/uRes.y*vec2(5.,8.);
   float veil=uTint.a*exp(-dot(away,away));
-  col=mix(col,uTint.rgb,veil*(1.-.9*uSunOn*exp(-d*d*90.)));   // the sun shines through
+  // The sun shines through, except right behind the letters
+  col=mix(col,uTint.rgb,veil*(1.-.9*uSunOn*exp(-d*d*90.)*smoothstep(.1,.5,length(away))));
   o=vec4(col+(hash(px+fract(uClock)*61.)-.5)*.016,1.);
 }`
 
@@ -105,11 +106,12 @@ const load = async (url) => createImageBitmap(await (await fetch(url)).blob(), {
 // Rend { draw, dispose }. draw({ hour, horizon, dolly, clock, tint, shade, box }) dessine une image ;
 // tint et shade : voir timeline.js ; box : place du texte [centre x, y, demi-largeur, demi-hauteur] ;
 // `view` impose le cadrage (sert à produire l'image d'attente <nom>-dawn.webp).
-export async function createScene(canvas, name, base = '/film/') {
+// Ouvrir la carte graphique fige l'affichage un instant : `wait` (ms) le retarde, pas le chargement des photos.
+export async function createScene(canvas, name, wait = 0, base = '/film/') {
+  const shot = SHOTS[name], pause = new Promise((r) => setTimeout(r, wait))
+  const [photo, map] = await Promise.all([load(`${base}${name}.webp`), load(`${base}${name}-map.webp`), pause])
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, failIfMajorPerformanceCaveat: true })
   if (!gl) throw new Error('WebGL2 missing')
-  const shot = SHOTS[name]
-  const [photo, map] = await Promise.all([load(`${base}${name}.webp`), load(`${base}${name}-map.webp`)])
 
   const prog = gl.createProgram()
   for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
@@ -117,8 +119,8 @@ export async function createScene(canvas, name, base = '/film/') {
   }
   gl.linkProgram(prog)
   // Laisse la carte graphique compiler sans bloquer la page
-  const wait = gl.getExtension('KHR_parallel_shader_compile')
-  while (wait && !gl.isContextLost() && !gl.getProgramParameter(prog, wait.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 16))
+  const parallel = gl.getExtension('KHR_parallel_shader_compile')
+  while (parallel && !gl.isContextLost() && !gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 16))
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getShaderInfoLog(gl.getAttachedShaders(prog)[1]) || gl.getProgramInfoLog(prog))
   gl.useProgram(prog)
   const u = {}

@@ -20,6 +20,22 @@
 }
 
 /* ── Image ─────────────────────────────────────────── */
+/* L'aube en quelques couleurs, le temps que la page puis la photo arrivent */
+[data-film] #root:empty,
+.film__media {
+  background: linear-gradient(#131c3a, #3a3d5f 22%, #565370 44%, #b3917f 60%, #6c6067 66%, #454049 82%, #141a29);
+}
+
+[data-film] #root:empty {
+  position: fixed;
+  inset: 0;
+}
+
+/* Ce qui apparaît au-dessus de la page quand on la tire vers le bas (iPhone) */
+html[data-film] {
+  background-color: #131c3a;
+}
+
 .film__media,
 .film__veil {
   position: absolute;
@@ -53,7 +69,7 @@
 /* Assombrit le haut (menu), le bas (frise des heures) et les coins */
 .film__veil {
   background:
-    linear-gradient(rgba(var(--night), 0.54), transparent 160px),
+    linear-gradient(rgba(var(--night), 0.4), transparent 160px),
     linear-gradient(transparent 66%, rgba(var(--night), 0.74)),
     radial-gradient(ellipse 80% 80% at center, transparent 55%, rgba(var(--night), 0.3));
 }
@@ -82,7 +98,8 @@
 .film__scene--night { --tint: 4, 14, 32; }
 
 /* Ombre derrière le texte tant que le film n'est pas prêt. Ensuite, c'est l'image
-   qui s'assombrit elle-même (shade, dans timeline.js) et le soleil passe au travers. */
+   qui s'assombrit elle-même (scene.js) et le soleil passe au travers. Mêmes force
+   et étendue des deux côtés : l'échange ne se voit pas. */
 .film__text {
   position: relative;
   width: fit-content;
@@ -91,10 +108,10 @@
 .film__text::before {
   content: '';
   position: absolute;
-  inset: -40vh -5vw -28px;
+  inset: -40vh -17vh -10vh;
   z-index: -1;
-  background: rgba(var(--tint), 0.66);
-  filter: blur(44px);
+  background: rgba(var(--tint), 0.56);
+  filter: blur(7.5vh);
   transition: opacity 0.9s linear;
 }
 
@@ -148,7 +165,7 @@
   text-align: center;
 }
 
-.film__scene--noon .film__sub {
+.film__scene--noon :is(.film__line, .film__sub) {
   margin-inline: auto;
 }
 
@@ -344,7 +361,7 @@
     text-align: start;
   }
 
-  .film__scene--noon .film__sub {
+  .film__scene--noon :is(.film__line, .film__sub) {
     margin-inline: 0;
   }
 
