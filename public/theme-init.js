@@ -11,14 +11,12 @@
   }
 
   if (location.pathname === '/') {
-    var base = 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&q=70&w=';
+    // Same choice as pickShot() in src/components/DayFilm.jsx
     var link = document.createElement('link');
     link.rel = 'preload';
     link.as = 'image';
     link.setAttribute('fetchpriority', 'high');
-    link.setAttribute('imagesrcset', base + '640 640w, ' + base + '1024 1024w, ' + base + '1600 1600w');
-    link.setAttribute('imagesizes', '100vw');
-    link.href = base + '1024';
+    link.href = '/film/' + (window.innerWidth < window.innerHeight ? 'tall' : 'wide') + '-dawn.webp';
     document.head.appendChild(link);
   }
 })();

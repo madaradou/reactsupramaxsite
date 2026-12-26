@@ -808,12 +808,6 @@ a:hover > .arrow {
   color: var(--color-text-tertiary);
 }
 
-/* ── Dark Mode: Hero decorations ───────────────────── */
-[data-theme="dark"] .hero__gradient::before,
-[data-theme="dark"] .hero__gradient::after {
-  opacity: 0.4;
-}
-
 /* ── Dark Mode: Service detail page ────────────────── */
 [data-theme="dark"] .services-overview {
   background-color: var(--color-surface-1);
@@ -944,7 +938,6 @@ a:hover > .arrow {
    RTL Support (Arabic)
    ═══════════════════════════════════════════════════════ */
 [dir="rtl"] body,
-[dir="rtl"] .hero__content,
 [dir="rtl"] .page-hero__content,
 [dir="rtl"] .section-header,
 [dir="rtl"] .footer__inner,
@@ -969,14 +962,12 @@ a:hover > .arrow {
 }
 
 /* RTL text alignment adjustments */
-[dir="rtl"] .hero__title,
 [dir="rtl"] .page-hero__title,
 [dir="rtl"] .section-header h2,
 [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 {
   text-align: right;
 }
 
-[dir="rtl"] .hero__subtitle,
 [dir="rtl"] .page-hero__subtitle,
 [dir="rtl"] .section-header p,
 [dir="rtl"] p {

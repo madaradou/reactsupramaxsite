@@ -33,9 +33,17 @@ export default function Chatbot() {
   useEffect(() => { scrollToBottom() }, [messages, loading, scrollToBottom])
   useEffect(() => { if (isOpen) inputRef.current?.focus() }, [isOpen])
 
+  // Sur l'accueil, la bulle couvrirait les boutons du film : elle attend qu'on l'ait dépassé.
   useEffect(() => {
-    const timer = setTimeout(() => setShowAnnouncement(true), 2000)
-    return () => clearTimeout(timer)
+    let timer
+    const check = () => {
+      if (document.documentElement.hasAttribute('data-film')) return
+      window.removeEventListener('scroll', check)
+      timer = setTimeout(() => setShowAnnouncement(true), 2000)
+    }
+    window.addEventListener('scroll', check, { passive: true })
+    check()
+    return () => { window.removeEventListener('scroll', check); clearTimeout(timer) }
   }, [])
 
   useEffect(() => {

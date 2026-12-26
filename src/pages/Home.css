@@ -2,165 +2,6 @@
    HOME PAGE — Vibrant & Premium
    ═══════════════════════════════════════════════════════ */
 
-/* ── Hero ──────────────────────────────────────────── */
-.hero {
-  position: relative;
-  min-height: 88vh;
-  display: flex;
-  align-items: center;
-  padding-top: var(--space-5xl);
-  overflow: hidden;
-}
-
-.hero__bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-
-.hero__bg-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 40%;
-}
-
-.hero__bg-overlay {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(135deg, rgba(252, 249, 248, 0.92) 0%, rgba(252, 249, 248, 0.75) 50%, rgba(252, 249, 248, 0.6) 100%);
-}
-
-[data-theme="dark"] .hero__bg-overlay {
-  background:
-    linear-gradient(135deg, rgba(15, 17, 23, 0.92) 0%, rgba(15, 17, 23, 0.78) 50%, rgba(15, 17, 23, 0.65) 100%);
-}
-
-/* The sun rises above the horizon the panels point to */
-.hero__sun {
-  --sun: clamp(260px, 42vw, 620px);
-  position: absolute;
-  top: calc(21% - var(--sun) / 2);
-  inset-inline-end: calc(18% - var(--sun) / 2);
-  width: var(--sun);
-  height: var(--sun);
-  background: radial-gradient(circle,
-    rgba(255, 246, 222, 0.95) 0%, rgba(255, 216, 142, 0.7) 9%,
-    rgba(252, 153, 16, 0.34) 25%, rgba(252, 153, 16, 0.1) 47%, transparent 68%);
-  pointer-events: none;
-}
-
-[data-theme="dark"] .hero__sun {
-  opacity: 0.55;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero__bg-img {
-    animation: image-settle 2s var(--ease-out);
-  }
-
-  .hero__sun {
-    animation: sunrise 1.8s 0.15s var(--ease-out) backwards;
-  }
-
-  /* On scroll the photo moves slower than the page and the sun keeps climbing */
-  @supports (animation-timeline: scroll()) {
-    .hero__bg {
-      animation: hero-drift linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
-
-    .hero__sun {
-      animation: sunrise 1.8s 0.15s var(--ease-out) backwards, sun-climb linear both;
-      animation-timeline: auto, scroll(root);
-      animation-range: normal, 0 100vh;
-    }
-  }
-}
-
-@keyframes sunrise {
-  from { opacity: 0; transform: translateY(45%) scale(0.6); }
-}
-
-@keyframes hero-drift {
-  to { translate: 0 18%; }
-}
-
-@keyframes sun-climb {
-  to { translate: 0 -25%; }
-}
-
-.hero__gradient {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 80% 50% at 15% 55%, rgba(0, 52, 102, 0.10), transparent),
-    radial-gradient(ellipse 50% 40% at 75% 25%, rgba(252, 153, 16, 0.08), transparent),
-    radial-gradient(ellipse 40% 30% at 90% 70%, rgba(24, 60, 0, 0.04), transparent);
-}
-
-.hero__gradient::before {
-  content: '';
-  position: absolute;
-  top: 10%;
-  right: 5%;
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(252, 153, 16, 0.06), transparent 70%);
-  border-radius: 50%;
-  animation: float 8s ease-in-out infinite;
-}
-
-.hero__gradient::after {
-  content: '';
-  position: absolute;
-  bottom: 15%;
-  left: 10%;
-  width: 300px;
-  height: 300px;
-  background: radial-gradient(circle, rgba(0, 52, 102, 0.05), transparent 70%);
-  border-radius: 50%;
-  animation: float 10s ease-in-out infinite reverse;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-20px) scale(1.05); }
-}
-
-.hero__content {
-  position: relative;
-  z-index: 1;
-  max-width: 720px;
-}
-
-.hero__title {
-  font-size: var(--text-display);
-  margin-top: var(--space-md);
-  line-height: 1.08;
-}
-
-.hero__subtitle {
-  margin-top: var(--space-lg);
-  font-size: var(--text-body-lg);
-  max-width: 540px;
-  line-height: 1.7;
-  color: var(--color-text);
-  font-weight: 500;
-}
-
-.hero__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  margin-top: var(--space-xl);
-  flex-wrap: wrap;
-}
-
 /* ── Stats Bar ─────────────────────────────────────── */
 .stats-bar {
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-container) 100%);
@@ -440,11 +281,6 @@
 }
 
 @media (max-width: 768px) {
-  .hero {
-    min-height: 72vh;
-    padding-top: var(--space-4xl);
-  }
-
   .stats-bar {
     padding: var(--space-xl) 0;
   }
@@ -463,24 +299,6 @@
 }
 
 @media (max-width: 480px) {
-  .hero {
-    min-height: 65vh;
-    padding-top: var(--space-3xl);
-  }
-
-  .hero__title {
-    font-size: clamp(1.8rem, 7vw, 2.5rem);
-  }
-
-  .hero__actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .hero__actions .btn {
-    justify-content: center;
-  }
-
   .stats-bar > .container--wide {
     grid-template-columns: 1fr;
   }

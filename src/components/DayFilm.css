@@ -1,0 +1,529 @@
+/* ═══════════════════════════════════════════════════════
+   UNE JOURNÉE SUR VOTRE TOIT — film de la page d'accueil
+   La scène reste collée à l'écran pendant que la page défile.
+   ═══════════════════════════════════════════════════════ */
+.film {
+  --night: 4, 14, 32;
+  position: relative;
+  height: calc(100vh * (var(--length) + 1));
+  height: calc(100lvh * (var(--length) + 1));
+  background-color: #3b4672;
+  color: #fff;
+}
+
+.film__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+}
+
+/* ── Image ─────────────────────────────────────────── */
+.film__media,
+.film__veil {
+  position: absolute;
+  inset: 0;
+}
+
+/* L'arabe se lit de droite à gauche : l'image suit, le soleil reste face au texte */
+[dir="rtl"] .film__media {
+  transform: scaleX(-1);
+}
+
+.film__photo,
+.film__canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+}
+
+.film__canvas {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s linear;
+}
+
+[data-live] .film__canvas {
+  opacity: 1;
+}
+
+/* Assombrit le haut (menu), le bas (frise des heures) et les coins */
+.film__veil {
+  background:
+    linear-gradient(rgba(var(--night), 0.54), transparent 160px),
+    linear-gradient(transparent 66%, rgba(var(--night), 0.74)),
+    radial-gradient(ellipse 80% 80% at center, transparent 55%, rgba(var(--night), 0.3));
+}
+
+/* ── Textes ────────────────────────────────────────── */
+.film__scene {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100svh;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.film:not(.film--still) .film__scene:not(.film__scene--dawn) {
+  opacity: 0;
+}
+
+.film__scene[data-on] :is(a, .film__text) {
+  pointer-events: auto;
+}
+
+.film__scene--dawn { --tint: 20, 32, 74; }
+.film__scene--noon { --tint: 6, 52, 116; }
+.film__scene--evening { --tint: 50, 24, 62; }
+.film__scene--night { --tint: 4, 14, 32; }
+
+/* Ombre derrière le texte tant que le film n'est pas prêt. Ensuite, c'est l'image
+   qui s'assombrit elle-même (shade, dans timeline.js) et le soleil passe au travers. */
+.film__text {
+  position: relative;
+  width: fit-content;
+}
+
+.film__text::before {
+  content: '';
+  position: absolute;
+  inset: -40vh -5vw -28px;
+  z-index: -1;
+  background: rgba(var(--tint), 0.66);
+  filter: blur(44px);
+  transition: opacity 0.9s linear;
+}
+
+.film[data-live] .film__text::before {
+  opacity: 0;
+}
+
+.film__in {
+  height: 100%;
+  margin: 0 auto;
+  padding: clamp(104px, 17svh, 176px) var(--gutter) 116px;
+}
+
+.film .eyebrow {
+  color: #ffc36b;
+}
+
+.film__line {
+  max-width: 13.5em;
+  color: #fff;
+  font-size: clamp(2.35rem, min(5.8vw, 11.5svh), 5.5rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.film__scene--dawn .film__line {
+  margin-top: var(--space-md);
+  font-size: clamp(2.1rem, min(4.5vw, 9svh), 4.4rem);
+}
+
+.film__sub {
+  max-width: 34em;
+  margin-top: var(--space-lg);
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 0 18px rgba(var(--tint), 0.75), 0 0 5px rgba(var(--tint), 0.6);
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  font-weight: 500;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.film__scene:is(.film__scene--noon, .film__scene--evening) .film__in {
+  padding-top: clamp(84px, 13.5svh, 150px);
+}
+
+.film__scene--noon .film__text {
+  width: fit-content;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.film__scene--noon .film__sub {
+  margin-inline: auto;
+}
+
+.film__scene--evening .film__text {
+  width: fit-content;
+  margin-inline-start: auto;
+}
+
+.film__scene--evening .film__line {
+  max-width: 9.3em;
+  font-size: clamp(2.2rem, min(4.9vw, 10svh), 4.9rem);
+}
+
+.film__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+}
+
+.film .btn--ghost {
+  color: #fff;
+  background-color: rgba(var(--night), 0.34);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+}
+
+.film .btn--ghost:hover {
+  background-color: rgba(var(--night), 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+.film :is(a, button):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+[dir="rtl"] .film :is(.film__line, .film__sub, .eyebrow) {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+}
+
+[dir="rtl"] .film__line {
+  font-weight: 600;
+  line-height: 1.32;
+}
+
+[dir="rtl"] .film__scene--noon :is(.film__line, .film__sub) {
+  text-align: center;
+}
+
+/* ── Frise des heures ──────────────────────────────── */
+.film__day {
+  --day: 0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  bottom: calc(100lvh - 100svh + 22px);
+}
+
+.film__day-in {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* En arabe la frise commence à droite, là où se trouve le bouton du chat */
+[dir="rtl"] .film__day-in {
+  padding-right: 100px;
+}
+
+.film__clock {
+  flex: none;
+  width: 3.1em;
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+
+.film__hours {
+  position: relative;
+  display: flex;
+  flex: 1;
+  max-width: 720px;
+}
+
+.film__hours button {
+  position: relative;
+  flex: 1;
+  min-width: 44px;
+  min-height: 52px;
+  padding: 24px 0 4px;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 0 6px rgba(var(--night), 0.8);
+  font-size: var(--text-small);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  transition: color var(--duration-normal) var(--ease-out);
+}
+
+/* Repère de chaque heure sur la ligne */
+.film__hours button::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #fff;
+}
+
+.film__hours button:hover,
+.film__hours button[aria-current] {
+  color: #fff;
+}
+
+.film__hours button[aria-current] {
+  font-weight: 800;
+}
+
+.film__path {
+  position: absolute;
+  top: 15px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 2px;
+  background-color: rgba(255, 255, 255, 0.38);
+}
+
+.film__past,
+.film__run {
+  position: absolute;
+  inset: 0;
+}
+
+.film__past {
+  background-color: var(--color-secondary);
+  transform: scaleX(var(--day));
+  transform-origin: left;
+}
+
+[dir="rtl"] .film__past {
+  transform-origin: right;
+}
+
+.film__run {
+  transform: translateX(calc(var(--dir) * var(--day) * 100%));
+}
+
+.film__sun {
+  position: absolute;
+  top: -7px;
+  inset-inline-start: -8px;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 20%, #ffd38a 60%, var(--color-secondary));
+  box-shadow: 0 0 0 4px rgba(252, 153, 16, 0.28), 0 0 22px 5px rgba(252, 153, 16, 0.65);
+}
+
+/* ── Écrans en hauteur : même règle que pickShot() dans DayFilm.jsx ── */
+@media (orientation: portrait) {
+  .film__scene .film__in {
+    display: flex;
+    flex-direction: column;
+    padding-top: clamp(84px, 13svh, 190px);
+    padding-bottom: 96px;
+  }
+
+  .film__scene .film__line {
+    font-size: clamp(1.9rem, min(10.3vw, 7svh), 4.5rem);
+  }
+
+  .film__scene--dawn .film__line {
+    font-size: clamp(1.5rem, min(8.2vw, 5.4svh), 4rem);
+  }
+
+  .film__sub {
+    margin-top: var(--space-md);
+    line-height: 1.55;
+  }
+
+  .film__scene--noon .film__text,
+  .film__scene--evening .film__text {
+    width: auto;
+    margin-inline: 0;
+    text-align: start;
+  }
+
+  .film__scene--noon .film__sub {
+    margin-inline: 0;
+  }
+
+  [dir="rtl"] .film__scene--noon :is(.film__line, .film__sub) {
+    text-align: right;
+  }
+
+  .film__actions {
+    margin-top: auto;
+    gap: var(--space-sm);
+  }
+
+  .film__day {
+    bottom: 12px;
+    bottom: calc(100lvh - 100svh + 12px);
+  }
+
+  /* Le bouton du chat occupe le coin en bas à droite, dans les trois langues */
+  .film__day-in,
+  [dir="rtl"] .film__day-in {
+    gap: var(--space-xs);
+    padding-right: 84px;
+  }
+
+  .film__clock {
+    font-size: 1.25rem;
+    line-height: 2;
+  }
+}
+
+@media (max-width: 480px) {
+  .film__actions {
+    flex-direction: column;
+  }
+
+  .film__actions .btn {
+    padding-block: 13px;
+  }
+
+  .film__hours button {
+    font-size: var(--text-xs);
+  }
+}
+
+@media (max-width: 350px) {
+  .film__clock {
+    display: none;
+  }
+}
+
+/* Petits téléphones */
+@media (orientation: portrait) and (max-height: 600px) {
+  .film__sub {
+    margin-top: var(--space-sm);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .film__scene--dawn .film__line {
+    margin-top: var(--space-xs);
+  }
+
+  .film__actions {
+    gap: var(--space-xs);
+  }
+
+  .film__actions .btn {
+    padding-block: 11px;
+  }
+}
+
+/* Téléphones tenus à l'horizontale */
+@media (orientation: landscape) and (max-height: 520px) {
+  .film .film__scene .film__in {
+    display: block;
+    padding-top: 72px;
+    padding-bottom: 0;
+  }
+
+  .film__scene--dawn .eyebrow {
+    display: none;
+  }
+
+  .film .film__scene .film__line {
+    margin-top: 0;
+    font-size: clamp(1.6rem, 9svh, 2.6rem);
+  }
+
+  .film__sub {
+    margin-top: var(--space-xs);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .film__actions {
+    flex-direction: row;
+    margin-top: var(--space-md);
+  }
+
+  .film__actions .btn {
+    padding-block: 10px;
+  }
+
+  .film__day {
+    bottom: 6px;
+    bottom: calc(100lvh - 100svh + 6px);
+  }
+
+  .film__day-in {
+    padding-right: 84px;
+  }
+
+  .film__clock {
+    font-size: 1.25rem;
+    line-height: 2;
+  }
+}
+
+/* ── Version fixe : mouvement réduit ou pas d'accélération graphique ── */
+.film--still {
+  height: auto;
+  background-color: #081a39;
+}
+
+.film--still .film__stage {
+  position: relative;
+  height: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.film--still .film__media,
+.film--still .film__veil {
+  bottom: auto;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.film--still .film__scene {
+  position: relative;
+  height: auto;
+  pointer-events: auto;
+}
+
+.film--still .film__scene--dawn {
+  grid-column: 1 / -1;
+  height: 100vh;
+  height: 100svh;
+}
+
+.film--still .film__scene:not(.film__scene--dawn) .film__text::before {
+  content: none;
+}
+
+.film--still .film__scene:not(.film__scene--dawn) .film__in {
+  padding-block: var(--space-3xl);
+}
+
+.film--still .film__scene:not(.film__scene--dawn) .film__line {
+  font-size: var(--text-h2);
+}
+
+.film--still .film__scene:not(.film__scene--dawn) .film__text {
+  width: auto;
+  margin: 0;
+  text-align: start;
+}
+
+@media (max-width: 768px), (orientation: portrait) {
+  .film--still .film__stage {
+    display: block;
+  }
+
+  .film--still .film__scene:not(.film__scene--dawn) .film__in {
+    padding-block: var(--space-xl);
+  }
+
+  .film--still .film__scene--night .film__actions {
+    margin-top: var(--space-lg);
+  }
+}

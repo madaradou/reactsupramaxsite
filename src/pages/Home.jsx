@@ -1,49 +1,16 @@
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
 import CountUp from '../components/CountUp'
-import SplitTitle from '../components/SplitTitle'
+import DayFilm from '../components/DayFilm'
 import './Home.css'
 
-// Must match the preload in public/theme-init.js so the browser reuses it.
-const HERO_IMG = 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&q=70&w='
 
 export default function Home() {
   const { t } = useLanguage()
 
   return (
     <>
-      {/* ── Hero ─────────────────────────────────────── */}
-      <section className="hero">
-        <div className="hero__bg">
-          <img
-            src={`${HERO_IMG}1024`}
-            srcSet={`${HERO_IMG}640 640w, ${HERO_IMG}1024 1024w, ${HERO_IMG}1600 1600w`}
-            sizes="100vw"
-            alt=""
-            className="hero__bg-img"
-            loading="eager"
-            fetchPriority="high"
-          />
-          <div className="hero__bg-overlay" />
-          <div className="hero__sun" />
-        </div>
-        <div className="hero__content container" data-stagger>
-          <span className="eyebrow">{t('home_eyebrow')}</span>
-          <SplitTitle className="hero__title" text={t('home_hero_title')} />
-          <p className="hero__subtitle">
-            {t('home_hero_subtitle')}
-          </p>
-          <div className="hero__actions">
-            <Link to="/contact" className="btn btn--secondary btn--lg">
-              {t('home_hero_cta')}
-              <span className="material-symbols-outlined arrow">arrow_forward</span>
-            </Link>
-            <Link to="/services" className="btn btn--ghost btn--lg">
-              {t('home_hero_cta2')}
-            </Link>
-          </div>
-        </div>
-      </section>
+      <DayFilm />
 
       {/* ── Stats ────────────────────────────────────── */}
       <section className="stats-bar">
