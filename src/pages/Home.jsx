@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
+import CountUp from '../components/CountUp'
+import SplitTitle from '../components/SplitTitle'
 import './Home.css'
 
 // Must match the preload in public/theme-init.js so the browser reuses it.
@@ -23,19 +25,18 @@ export default function Home() {
             fetchPriority="high"
           />
           <div className="hero__bg-overlay" />
+          <div className="hero__sun" />
         </div>
-        <div className="hero__content container" data-reveal>
+        <div className="hero__content container" data-stagger>
           <span className="eyebrow">{t('home_eyebrow')}</span>
-          <h1 className="hero__title">
-            {t('home_hero_title')}
-          </h1>
+          <SplitTitle className="hero__title" text={t('home_hero_title')} />
           <p className="hero__subtitle">
             {t('home_hero_subtitle')}
           </p>
           <div className="hero__actions">
             <Link to="/contact" className="btn btn--secondary btn--lg">
               {t('home_hero_cta')}
-              <span className="material-symbols-outlined">arrow_forward</span>
+              <span className="material-symbols-outlined arrow">arrow_forward</span>
             </Link>
             <Link to="/services" className="btn btn--ghost btn--lg">
               {t('home_hero_cta2')}
@@ -48,19 +49,19 @@ export default function Home() {
       <section className="stats-bar">
         <div className="container--wide" data-stagger>
           <div className="stats-bar__item">
-            <span className="stats-bar__number">1000 KWC</span>
+            <CountUp className="stats-bar__number" value="1000 KWC" />
             <span className="stats-bar__label">{t('stat_installed')}</span>
           </div>
           <div className="stats-bar__item">
-            <span className="stats-bar__number">150+</span>
+            <CountUp className="stats-bar__number" value="150+" />
             <span className="stats-bar__label">{t('stat_projects')}</span>
           </div>
           <div className="stats-bar__item">
-            <span className="stats-bar__number">24h</span>
+            <CountUp className="stats-bar__number" value="24h" />
             <span className="stats-bar__label">{t('stat_response')}</span>
           </div>
           <div className="stats-bar__item">
-            <span className="stats-bar__number">25 ans</span>
+            <CountUp className="stats-bar__number" value="25 ans" />
             <span className="stats-bar__label">{t('stat_vision')}</span>
           </div>
         </div>
@@ -69,7 +70,7 @@ export default function Home() {
       {/* ── Precision Engineering ────────────────────── */}
       <section className="section section--lg">
         <div className="container">
-          <div className="section-header" data-reveal>
+          <div className="section-header" data-stagger>
             <span className="eyebrow">{t('home_benefits_eyebrow')}</span>
             <h2>{t('home_benefits_title')}</h2>
             <p>
@@ -112,7 +113,7 @@ export default function Home() {
       {/* ── Services Overview ────────────────────────── */}
       <section className="section services-overview">
         <div className="container">
-          <div className="section-header" data-reveal>
+          <div className="section-header" data-stagger>
             <span className="eyebrow">{t('home_services_eyebrow')}</span>
             <h2>{t('home_services_title')}</h2>
           </div>
@@ -134,7 +135,7 @@ export default function Home() {
               </p>
               <Link to="/services" className="service-card__link">
                 {t('learn_more')}
-                <span className="material-symbols-outlined">arrow_forward</span>
+                <span className="material-symbols-outlined arrow">arrow_forward</span>
               </Link>
             </div>
 
@@ -154,7 +155,7 @@ export default function Home() {
               </p>
               <Link to="/services" className="service-card__link">
                 {t('learn_more')}
-                <span className="material-symbols-outlined">arrow_forward</span>
+                <span className="material-symbols-outlined arrow">arrow_forward</span>
               </Link>
             </div>
 
@@ -174,7 +175,7 @@ export default function Home() {
               </p>
               <Link to="/services" className="service-card__link">
                 {t('learn_more')}
-                <span className="material-symbols-outlined">arrow_forward</span>
+                <span className="material-symbols-outlined arrow">arrow_forward</span>
               </Link>
             </div>
           </div>
@@ -185,7 +186,7 @@ export default function Home() {
       <section className="section what-changes">
         <div className="container">
           <div className="what-changes__grid">
-            <div className="what-changes__content" data-reveal>
+            <div className="what-changes__content" data-stagger>
               <span className="eyebrow">{t('home_what_title')}</span>
               <h2>
                 {t('home_what_heading')}
@@ -215,7 +216,7 @@ export default function Home() {
             </p>
             <Link to="/contact" className="btn btn--secondary btn--lg">
               {t('home_cta_btn')}
-              <span className="material-symbols-outlined">arrow_forward</span>
+              <span className="material-symbols-outlined arrow">arrow_forward</span>
             </Link>
           </div>
         </div>

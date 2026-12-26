@@ -39,6 +39,61 @@
     linear-gradient(135deg, rgba(15, 17, 23, 0.92) 0%, rgba(15, 17, 23, 0.78) 50%, rgba(15, 17, 23, 0.65) 100%);
 }
 
+/* The sun rises above the horizon the panels point to */
+.hero__sun {
+  --sun: clamp(260px, 42vw, 620px);
+  position: absolute;
+  top: calc(21% - var(--sun) / 2);
+  inset-inline-end: calc(18% - var(--sun) / 2);
+  width: var(--sun);
+  height: var(--sun);
+  background: radial-gradient(circle,
+    rgba(255, 246, 222, 0.95) 0%, rgba(255, 216, 142, 0.7) 9%,
+    rgba(252, 153, 16, 0.34) 25%, rgba(252, 153, 16, 0.1) 47%, transparent 68%);
+  pointer-events: none;
+}
+
+[data-theme="dark"] .hero__sun {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__bg-img {
+    animation: image-settle 2s var(--ease-out);
+  }
+
+  .hero__sun {
+    animation: sunrise 1.8s 0.15s var(--ease-out) backwards;
+  }
+
+  /* On scroll the photo moves slower than the page and the sun keeps climbing */
+  @supports (animation-timeline: scroll()) {
+    .hero__bg {
+      animation: hero-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    .hero__sun {
+      animation: sunrise 1.8s 0.15s var(--ease-out) backwards, sun-climb linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 100vh;
+    }
+  }
+}
+
+@keyframes sunrise {
+  from { opacity: 0; transform: translateY(45%) scale(0.6); }
+}
+
+@keyframes hero-drift {
+  to { translate: 0 18%; }
+}
+
+@keyframes sun-climb {
+  to { translate: 0 -25%; }
+}
+
 .hero__gradient {
   position: absolute;
   inset: 0;
@@ -371,11 +426,6 @@
   font-size: var(--text-small);
   font-weight: 600;
   color: var(--color-primary);
-  transition: gap var(--duration-fast) var(--ease-out);
-}
-
-.service-card__link:hover {
-  gap: var(--space-sm);
 }
 
 .service-card__link .material-symbols-outlined {

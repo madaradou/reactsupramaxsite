@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
+import CountUp from '../components/CountUp'
+import SplitTitle from '../components/SplitTitle'
 import { useEffect, useState } from 'react'
 import './Realizations.css'
 import ProjectCarousel from '../components/ProjectCarousel'
@@ -138,9 +140,9 @@ export default function Realizations() {
       {/* ── Hero ─────────────────────────────────────── */}
       <section className="page-hero">
         <div className="page-hero__bg" />
-        <div className="page-hero__content container" data-reveal>
+        <div className="page-hero__content container" data-stagger>
           <span className="eyebrow">{t('realizations_eyebrow')}</span>
-          <h1 className="page-hero__title">{t('realizations_hero_title')}</h1>
+          <SplitTitle className="page-hero__title" text={t('realizations_hero_title')} />
           <p className="page-hero__subtitle">
             {t('realizations_hero_subtitle')}
           </p>
@@ -216,12 +218,12 @@ export default function Realizations() {
         <div className="container" data-reveal>
           <div className="stats-inline__inner">
             <div className="stats-inline__item">
-              <span className="stats-inline__number">150+</span>
+              <CountUp className="stats-inline__number" value="150+" />
               <span className="stats-inline__label">{t('real_stat_projects')}</span>
             </div>
             <div className="stats-inline__divider" />
             <div className="stats-inline__item">
-              <span className="stats-inline__number">100%</span>
+              <CountUp className="stats-inline__number" value="100%" />
               <span className="stats-inline__label">{t('real_stat_uptime')}</span>
             </div>
             <div className="stats-inline__divider" />
@@ -242,7 +244,7 @@ export default function Realizations() {
       <section className="section">
         <div className="container">
           <div className="what-changes__grid">
-            <div className="what-changes__content" data-reveal>
+            <div className="what-changes__content" data-stagger>
               <span className="eyebrow">{t('real_what_eyebrow')}</span>
               <h2>
                 {t('real_what_title')}
@@ -272,7 +274,7 @@ export default function Realizations() {
             </p>
             <Link to="/contact" className="btn btn--secondary btn--lg">
               {t('real_cta_btn')}
-              <span className="material-symbols-outlined">arrow_forward</span>
+              <span className="material-symbols-outlined arrow">arrow_forward</span>
             </Link>
           </div>
         </div>

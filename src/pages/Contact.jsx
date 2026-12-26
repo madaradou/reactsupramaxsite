@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
+import SplitTitle from '../components/SplitTitle'
 import MapPicker from '../components/MapPicker'
 import ReCAPTCHA from 'react-google-recaptcha'
 import './Contact.css'
@@ -210,11 +211,9 @@ export default function Contact() {
       {/* ── Hero ─────────────────────────────────────── */}
       <section className="page-hero">
         <div className="page-hero__bg" />
-        <div className="page-hero__content container" data-reveal>
+        <div className="page-hero__content container" data-stagger>
           <span className="eyebrow">{t('contact_eyebrow')}</span>
-          <h1 className="page-hero__title">
-            {t('contact_hero_title')}
-          </h1>
+          <SplitTitle className="page-hero__title" text={t('contact_hero_title')} />
           <p className="page-hero__subtitle">
             {t('contact_hero_subtitle')}
           </p>
@@ -494,7 +493,7 @@ export default function Contact() {
               </a>
               <Link to="/services" className="btn btn--ghost contact-sidebar__link">
                 {t('contact_services_link')}
-                <span className="material-symbols-outlined">arrow_forward</span>
+                <span className="material-symbols-outlined arrow">arrow_forward</span>
               </Link>
             </div>
           </div>

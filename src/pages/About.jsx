@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
+import SplitTitle from '../components/SplitTitle'
 import './About.css'
 
 export default function About() {
@@ -10,11 +11,9 @@ export default function About() {
       {/* ── Hero ─────────────────────────────────────── */}
       <section className="page-hero">
         <div className="page-hero__bg" />
-        <div className="page-hero__content container" data-reveal>
+        <div className="page-hero__content container" data-stagger>
           <span className="eyebrow">{t('about_eyebrow')}</span>
-          <h1 className="page-hero__title">
-            {t('about_hero_title')}
-          </h1>
+          <SplitTitle className="page-hero__title" text={t('about_hero_title')} />
           <p className="page-hero__subtitle">
             {t('about_hero_subtitle')}
           </p>
@@ -46,7 +45,7 @@ export default function About() {
       {/* ── Positioning ──────────────────────────────── */}
       <section className="section positioning">
         <div className="container">
-          <div className="section-header" data-reveal>
+          <div className="section-header" data-stagger>
             <span className="eyebrow">{t('about_position_eyebrow')}</span>
             <h2>{t('about_position_title')}</h2>
             <p>
@@ -91,7 +90,7 @@ export default function About() {
       {/* ── Values ───────────────────────────────────── */}
       <section className="section values-section">
         <div className="container">
-          <div className="section-header" data-reveal>
+          <div className="section-header" data-stagger>
             <span className="eyebrow">{t('about_values_eyebrow')}</span>
             <h2>{t('about_values_title')}</h2>
           </div>
@@ -133,7 +132,7 @@ export default function About() {
       {/* ── Promise ──────────────────────────────────── */}
       <section className="section promise-section">
         <div className="container">
-          <div className="promise-grid" data-reveal>
+          <div className="promise-grid" data-stagger>
             <div className="promise-content">
               <span className="eyebrow">{t('about_promise_eyebrow')}</span>
               <h2>
@@ -144,7 +143,7 @@ export default function About() {
               </p>
               <Link to="/contact" className="btn btn--primary btn--lg" style={{ marginTop: 'var(--space-xl)' }}>
                 {t('about_promise_btn')}
-                <span className="material-symbols-outlined">arrow_forward</span>
+                <span className="material-symbols-outlined arrow">arrow_forward</span>
               </Link>
             </div>
 
@@ -168,7 +167,7 @@ export default function About() {
             </p>
             <Link to="/contact" className="btn btn--secondary btn--lg">
               {t('about_cta_btn')}
-              <span className="material-symbols-outlined">arrow_forward</span>
+              <span className="material-symbols-outlined arrow">arrow_forward</span>
             </Link>
           </div>
         </div>

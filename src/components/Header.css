@@ -126,6 +126,20 @@
   visibility: visible;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-nav--open .mobile-nav__inner > * {
+    animation: reveal-up 0.5s var(--ease-out) backwards;
+  }
+
+  .mobile-nav--open .mobile-nav__inner > :nth-child(2) { animation-delay: 40ms; }
+  .mobile-nav--open .mobile-nav__inner > :nth-child(3) { animation-delay: 80ms; }
+  .mobile-nav--open .mobile-nav__inner > :nth-child(4) { animation-delay: 120ms; }
+  .mobile-nav--open .mobile-nav__inner > :nth-child(5) { animation-delay: 160ms; }
+  .mobile-nav--open .mobile-nav__inner > :nth-child(6) { animation-delay: 200ms; }
+  .mobile-nav--open .mobile-nav__inner > :nth-child(7) { animation-delay: 240ms; }
+  .mobile-nav--open .mobile-nav__inner > :nth-child(8) { animation-delay: 280ms; }
+}
+
 .mobile-nav__inner {
   display: flex;
   flex-direction: column;

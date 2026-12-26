@@ -178,6 +178,48 @@
   flex: 1;
   background: linear-gradient(180deg, var(--color-primary), var(--color-surface-3));
   margin-top: var(--space-xs);
+  /* Runs through the step's bottom padding, down to the next number */
+  margin-bottom: calc(var(--space-xs) - var(--space-2xl));
+}
+
+/* The line charges up, and each step lights up, as they pass 60% of the screen height */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .timeline__line,
+    .timeline__num {
+      position: relative;
+      view-timeline: --charge;
+      view-timeline-inset: 60% 40%;
+    }
+
+    .timeline__line::after,
+    .timeline__num::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--color-secondary);
+      transform-origin: top;
+      animation: charge linear both;
+      animation-timeline: --charge;
+    }
+
+    .timeline__num::after {
+      inset: -5px;
+      background: none;
+      border: 2px solid var(--color-secondary);
+      border-radius: inherit;
+      transform-origin: center;
+      animation-name: light-up;
+    }
+  }
+}
+
+@keyframes charge {
+  from { transform: scaleY(0); }
+}
+
+@keyframes light-up {
+  from { opacity: 0; transform: scale(0.7); }
 }
 
 .timeline__content {

@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
-import { useEffect, lazy, Suspense } from 'react'
+import { useLayoutEffect, lazy, Suspense } from 'react'
 import { LanguageProvider } from './i18n/LanguageContext'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -17,8 +17,9 @@ const Chatbot = lazy(() => import('./components/Chatbot'))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
-  useEffect(() => {
-    window.scrollTo(0, 0)
+  useLayoutEffect(() => {
+    // 'instant' : sinon scroll-behavior: smooth fait défiler toute la nouvelle page.
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [pathname])
   return null
 }

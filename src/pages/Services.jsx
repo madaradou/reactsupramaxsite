@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
+import CountUp from '../components/CountUp'
+import SplitTitle from '../components/SplitTitle'
 import './Services.css'
 
 export default function Services() {
@@ -52,9 +54,9 @@ export default function Services() {
       {/* ── Hero ─────────────────────────────────────── */}
       <section className="page-hero">
         <div className="page-hero__bg" />
-        <div className="page-hero__content container" data-reveal>
+        <div className="page-hero__content container" data-stagger>
           <span className="eyebrow">{t('services_eyebrow')}</span>
-          <h1 className="page-hero__title">{t('services_hero_title')}</h1>
+          <SplitTitle className="page-hero__title" text={t('services_hero_title')} />
           <p className="page-hero__subtitle">
             {t('services_hero_subtitle')}
           </p>
@@ -78,7 +80,7 @@ export default function Services() {
       {/* ── 6 Service Cards ──────────────────────────── */}
       <section className="section section--lg">
         <div className="container">
-          <div className="section-header" data-reveal>
+          <div className="section-header" data-stagger>
             <span className="eyebrow">{t('services_section_eyebrow')}</span>
             <h2>{t('services_section_title')}</h2>
             <p>
@@ -122,7 +124,7 @@ export default function Services() {
       {/* ── Timeline Method ──────────────────────────── */}
       <section className="section timeline-section">
         <div className="container">
-          <div className="section-header" data-reveal>
+          <div className="section-header" data-stagger>
             <span className="eyebrow">{t('timeline_eyebrow')}</span>
             <h2>{t('timeline_title')}</h2>
           </div>
@@ -149,7 +151,7 @@ export default function Services() {
         <div className="container" data-reveal>
           <div className="stats-inline__inner">
             <div className="stats-inline__item">
-              <span className="stats-inline__number">100%</span>
+              <CountUp className="stats-inline__number" value="100%" />
               <span className="stats-inline__label">{t('stat_availability')}</span>
             </div>
             <div className="stats-inline__divider" />
@@ -159,7 +161,7 @@ export default function Services() {
             </div>
             <div className="stats-inline__divider" />
             <div className="stats-inline__item">
-              <span className="stats-inline__number">25 ans</span>
+              <CountUp className="stats-inline__number" value="25 ans" />
               <span className="stats-inline__label">{t('stat_warranty')}</span>
             </div>
           </div>
@@ -176,7 +178,7 @@ export default function Services() {
             </p>
             <Link to="/contact" className="btn btn--secondary btn--lg">
               {t('services_cta_btn')}
-              <span className="material-symbols-outlined">arrow_forward</span>
+              <span className="material-symbols-outlined arrow">arrow_forward</span>
             </Link>
           </div>
         </div>

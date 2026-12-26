@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
-const SELECTOR = '[data-reveal], [data-stagger]'
+// Chaque carte est suivie séparément : sur mobile, elle s'anime quand elle
+// arrive vraiment à l'écran et non dès que le haut de la grille est visible.
+const SELECTOR = '[data-reveal], [data-stagger] > :not([data-stagger])'
 
 export default function ScrollReveal() {
   const { pathname } = useLocation()
@@ -9,12 +11,14 @@ export default function ScrollReveal() {
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('revealed')
-            observer.unobserve(entry.target)
-          }
-        })
+        // Les éléments qui arrivent ensemble se suivent ; un élément seul part tout de suite.
+        entries
+          .filter((entry) => entry.isIntersecting)
+          .forEach(({ target }, i) => {
+            target.style.setProperty('--reveal-i', i)
+            target.setAttribute('data-revealed', '')
+            observer.unobserve(target)
+          })
       },
       { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
     )
@@ -24,7 +28,7 @@ export default function ScrollReveal() {
       const els = root.matches(SELECTOR) ? [root] : []
       els.push(...root.querySelectorAll(SELECTOR))
       els.forEach((el) => {
-        if (!el.classList.contains('revealed')) observer.observe(el)
+        if (!el.hasAttribute('data-revealed')) observer.observe(el)
       })
     }
 
